@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>U 28 · Open-source 1 MHz pulsed ultrasound · Rev B</title>
+  <meta name="description" content="U 28 is an open-hardware, battery-powered 1.00 MHz low-intensity pulsed ultrasound research instrument with a Ø28 mm aperture, 10–1000 Hz programmable burst PRF and $26.50 in parts. Bench and phantom use only.">
+  <meta name="theme-color" content="#F3F2EE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- IBM Plex Mono is loaded strictly as a fallback; Berkeley Mono / TX-02 are used first if installed locally. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body class="page-overview">
+  <a class="skip" href="#s01">Skip to content</a>
+
+  <div class="page">
+    <header class="hdr">
+      <a class="hdr__mark" href="index.html">U&nbsp;28</a>
+      <span class="hdr__mid label">REV B · 1 MHz OPEN-SOURCE LIPUS</span>
+      <nav class="hdr__nav label" aria-label="Site">
+        <a href="index.html" aria-current="page">OVERVIEW</a>
+        <span aria-hidden="true">·</span>
+        <a href="pcb.html">PCB</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- ── HERO ─────────────────────────────────────────────── -->
+      <section class="hero" aria-label="Introduction">
+        <div class="hero__rail"><span class="wordmark" aria-hidden="true">U&nbsp;28</span></div>
+        <div class="hero__body">
+          <h1 class="hero__statement">Open-source 1 MHz pulsed ultrasound.</h1>
+          <p class="label hero__line">Ø36 mm BOARD · λ/2 6061-T6 FACE · 72×40 OLED · $26.50 IN PARTS</p>
+        </div>
+      </section>
+
+      <!-- ── INSTRUMENT CHAMBER ───────────────────────────────── -->
+      <section class="chamber" aria-label="Interactive 3D model of the U 28 instrument">
+        <div class="bezel bezel--top" role="toolbar" aria-label="Viewer controls">
+          <div class="bseg" role="group" aria-label="Render style">
+            <button type="button" class="bbtn" data-render="ascii" aria-pressed="true">ASCII</button>
+            <button type="button" class="bbtn" data-render="shaded" aria-pressed="false">3D</button>
+          </div>
+          <div class="bseg" role="group" aria-label="View mode">
+            <button type="button" class="bbtn" data-mode="assembled" aria-pressed="true">ASSEMBLED</button>
+            <button type="button" class="bbtn" data-mode="exploded" aria-pressed="false">EXPLODED</button>
+            <button type="button" class="bbtn" data-mode="cutaway" aria-pressed="false">CUTAWAY</button>
+          </div>
+        </div>
+
+        <div class="stage__well" id="stage-well" tabindex="0" role="group" aria-roledescription="3D viewer"
+             aria-label="U 28 instrument model. Drag to orbit, click the dial to transmit, double-click to reset. Keys: 1 2 3 mode, V ASCII or 3D, left and right arrows or [ ] PRF, Space or W transmit, S spin, R reset.">
+          <pre id="ascii-viewport" class="stage__viewport" aria-hidden="false"></pre>
+          <canvas id="shaded-viewport" class="stage__canvas" hidden aria-hidden="true"></canvas>
+          <canvas id="shaded-overlay" class="stage__overlay" hidden aria-hidden="true"></canvas>
+          <p class="stage__fallback" id="ascii-fallback" hidden>
+            3D viewer unavailable. Serve this folder over HTTP (<code>python3 -m http.server</code>) so
+            <code>ascii3d.js</code> can load as an ES module.
+          </p>
+        </div>
+
+        <div class="bezel bezel--bottom">
+          <span class="bezel__cap">FIG. 1 · U 28 REV B</span>
+          <span class="bezel__state"><span id="tm-render">ASCII</span> · <span id="tm-mode">ASSEMBLED</span></span>
+          <span class="bezel__hint">DRAG · CLICK DIAL TO TX · DBL-CLICK RESET</span>
+        </div>
+      </section>
+
+      <!-- ── HARDWARE BENCH DECK ──────────────────────────────── -->
+      <section class="deck" aria-label="Instrument controls">
+        <div class="deck__cell deck__oled">
+          <div class="glass" id="oled-mirror" title="Mirror of the top-cap OLED" aria-live="polite" aria-atomic="true">
+            <div class="glass__row">
+              <span class="glass__state" id="tm-state"><span class="pill" id="tm-state-label">STBY</span></span>
+              <span>31.4°C</span>
+            </div>
+            <div class="glass__prf"><span id="tm-prf">1000</span>&nbsp;Hz</div>
+            <div class="glass__row glass__row--foot"><span>1.00 MHz · 20%</span></div>
+          </div>
+        </div>
+
+        <div class="deck__cell deck__wheel">
+          <div class="wheel-wrap">
+            <div class="wheel" id="prf-wheel" role="group" aria-label="PRF thumbwheel. Left half steps down, right half steps up, centre toggles transmit.">
+              <button type="button" class="wheel__half wheel__half--down" id="btn-prf-down" aria-label="PRF down"><span aria-hidden="true">‹</span></button>
+              <button type="button" class="wheel__center" id="btn-dial" aria-pressed="false"
+                      aria-label="PRF thumbwheel click. Toggles emission.">
+                <span class="dial__tick" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="wheel__half wheel__half--up" id="btn-prf-up" aria-label="PRF up"><span aria-hidden="true">›</span></button>
+            </div>
+            <div class="detents" id="prf-scale" role="group" aria-label="PRF presets in hertz">
+              <button type="button" class="detent" data-prf="10" aria-pressed="false">10</button>
+              <button type="button" class="detent" data-prf="40" aria-pressed="false">40</button>
+              <button type="button" class="detent" data-prf="100" aria-pressed="false">100</button>
+              <button type="button" class="detent" data-prf="250" aria-pressed="false">250</button>
+              <button type="button" class="detent" data-prf="500" aria-pressed="false">500</button>
+              <button type="button" class="detent" data-prf="1000" aria-pressed="true">1000</button>
+              <span class="detents__u label">Hz</span>
+            </div>
+          </div>
+          <button type="button" class="txbtn" id="btn-wave" aria-pressed="false">
+            <span class="emit" id="tm-emit" aria-hidden="true"></span>
+            <span class="txbtn__k">TX / WAVE</span>
+            <span class="ctl__state">[OFF]</span>
+          </button>
+        </div>
+
+        <div class="deck__cell deck__tm">
+          <div class="tmcell"><span class="label">YAW</span><span class="tmcell__v" id="tm-yaw">+000.0°</span></div>
+          <div class="tmcell"><span class="label">PITCH</span><span class="tmcell__v" id="tm-pitch">+00.0°</span></div>
+          <button type="button" class="tmcell tmcell--btn" id="btn-spin" aria-pressed="true"><span class="label">SPIN</span><span class="ctl__state">[ON]</span></button>
+          <button type="button" class="tmcell tmcell--btn" id="btn-reset"><span class="label">RESET</span><span class="tmcell__v" aria-hidden="true">↺</span></button>
+        </div>
+      </section>
+
+      <!-- ── VERIFICATION LEDGER ──────────────────────────────── -->
+      <section class="ledger" aria-label="Verification ledger, Rev B">
+        <p class="ledger__h label">VERIFICATION LEDGER · REV B</p>
+        <div class="ledger__grid ledger__grid--6">
+          <a class="lcell" href="pcb.html#p02"><span class="lcell__v">0.275 mm</span><span class="label">MIN COURTYARD</span></a>
+          <a class="lcell" href="pcb.html#p02"><span class="lcell__v">0.154 mm</span><span class="label">MIN COPPER SPACE</span></a>
+          <a class="lcell" href="#s02"><span class="lcell__v">3.16 mm</span><span class="label">λ/2 · 6061-T6</span></a>
+          <a class="lcell" href="pcb.html#p02"><span class="lcell__v">40.93 °C</span><span class="label">NTC TRIP</span></a>
+          <a class="lcell" href="#s03"><span class="lcell__v">34,560</span><span class="label">OLED PX CHECKS</span></a>
+          <a class="lcell" href="pcb.html#p02"><span class="lcell__v">0</span><span class="label">DRC VIOLATIONS</span></a>
+        </div>
+      </section>
+
+      <!-- ── §01 ──────────────────────────────────────────────── -->
+      <section class="sec" id="s01" aria-labelledby="h01">
+        <header class="rail">
+          <span class="rail__n label">§01</span>
+          <h2 class="rail__t" id="h01">What it is</h2>
+          <p class="rail__m">$26.50</p>
+          <p class="rail__u label">IN PARTS · QTY 10 · COMPUTED</p>
+        </header>
+        <div class="sec__body">
+          <p>
+            U&nbsp;28 is an open-hardware, battery-powered, low-intensity pulsed ultrasound (LIPUS) research instrument.
+            It drives a <strong>1.00&nbsp;MHz</strong> carrier into a Ø28&nbsp;mm aluminum face. Its intensity target is
+            <strong>30–300&nbsp;mW/cm² SATA</strong> (spatial-average, temporal-average), pending acoustic measurement.
+            A build of ten costs <strong>$26.50</strong> in parts per unit.
+          </p>
+          <dl class="kv">
+            <div><dt>Carrier</dt><dd>1.00 MHz · thickness-mode PZT-4 · fixed</dd></div>
+            <div><dt>Burst PRF</dt><dd>10–1000 Hz · presets 10 · 40 · 100 · 250 · 500 · 1000</dd></div>
+            <div><dt>Duty</dt><dd>20% default · 10–50% firmware range</dd></div>
+            <div><dt>Interface</dt><dd>Clickable knurled thumbwheel · 0.42″ 72×40 top OLED</dd></div>
+            <div><dt>Intensity</dt><dd>30–300 mW/cm² SATA · design target, not yet measured</dd></div>
+            <div><dt>Parts</dt><dd>$26.50 at qty 10 · $15.45 at qty 100 · computed</dd></div>
+          </dl>
+
+          <figure class="fig price" aria-label="Price scale">
+            <div class="price__row">
+              <span class="price__k label">U 28 · PARTS</span>
+              <span class="price__track"><span class="price__bar price__bar--u28" style="width:2.04%"></span></span>
+              <span class="price__v">$26.50</span>
+            </div>
+            <div class="price__row">
+              <span class="price__k label">PORTABLE · RETAIL</span>
+              <span class="price__track"><span class="price__bar price__bar--alu" style="width:16.54%"></span></span>
+              <span class="price__v">$215 · 8.1×</span>
+            </div>
+            <div class="price__row">
+              <span class="price__k label">CLINICAL CONSOLE · RETAIL</span>
+              <span class="price__track"><span class="price__bar price__bar--ink" style="width:99.92%"></span></span>
+              <span class="price__v">$1,299 · 49×</span>
+            </div>
+            <div class="price__axis label" aria-hidden="true">
+              <span style="left:0">$0</span><span style="left:38.46%">$500</span><span style="left:76.92%">$1,000</span>
+            </div>
+            <figcaption>Parts cost against retail price. Not a like-for-like comparison.</figcaption>
+          </figure>
+
+          <p>
+            <strong>On “frequency recipes.”</strong> Two different numbers share the word <em>frequency</em>. The
+            <em>carrier</em> is how fast the ceramic vibrates during a burst. Disc thickness, faceplate and acoustic load
+            fix it. The <em>pulse repetition frequency</em> (PRF) is how often that burst repeats.
+          </p>
+          <p>
+            A paid preset that changes only PRF and duty cycle changes two firmware timer settings. A narrowband
+            1.00&nbsp;MHz disc cannot efficiently sweep carriers from 200&nbsp;kHz to 2&nbsp;MHz. On U&nbsp;28 the PRF is a
+            thumbwheel with six detents, from 10 to 1000&nbsp;Hz. The carrier stays at 1.00&nbsp;MHz.
+          </p>
+          <p class="note">
+            Against an illustrative $40 commercial BOM, a $200 retail price is five times parts cost. Manufacturer BOMs
+            are undisclosed. Assembly, acoustic calibration, regulatory work, distribution and service all add to price.
+          </p>
+        </div>
+      </section>
+
+      <!-- ── §02 ──────────────────────────────────────────────── -->
+      <section class="sec" id="s02" aria-labelledby="h02">
+        <header class="rail">
+          <span class="rail__n label">§02</span>
+          <h2 class="rail__t" id="h02">How it works</h2>
+          <p class="rail__m">1.00 MHz</p>
+          <p class="rail__u label">CARRIER · FIXED BY PZT-4</p>
+        </header>
+        <div class="sec__body">
+          <figure class="fig">
+<pre class="diagram" aria-label="Electronics block diagram">USB-C -&gt; Li-ion charger -&gt; protected cell -&gt; RF supply switch
+                                                   |
+                                                   v
+MCU burst timer -&gt; gate driver -&gt; Class-E MOSFET -&gt; ferrite match
+                                                         |
+                                                         v
+                       water or gel &lt;- Al faceplate &lt;- PZT-4 disc
+
+Head voltage + current -&gt; phase / impedance detector -&gt; MCU
+Thumbwheel encoder (roll = PRF, click = TX) -&gt; MCU
+MCU -&gt; I2C -&gt; 0.42" 72x40 OLED (top cap, 3 pogo pins)
+USB plug switch + faceplate NTC comparator -&gt; RF supply inhibit</pre>
+            <figcaption>FIG. 2 · Signal, interface and safety paths, Rev B.</figcaption>
+          </figure>
+
+          <figure class="fig burst" id="burst" data-tx="false" style="--n:100; --duty:0.2" aria-label="Burst-train visualizer">
+            <div class="burst__head">
+              <span class="label burst__state" id="burst-state">STBY · OUTPUT OFF</span>
+              <span class="label burst__prov">COMPUTED FROM FIRMWARE TIMING</span>
+            </div>
+            <div class="lane">
+              <span class="lane__k label">PRF · 100 ms WINDOW</span>
+              <div class="lane__a"><div class="lane__fill"></div></div>
+              <div class="lane__axis label" aria-hidden="true">
+                <span style="left:0">0</span><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100 ms</span>
+              </div>
+            </div>
+            <div class="lane lane--b">
+              <span class="lane__k label">CARRIER · 10 µs WINDOW</span>
+              <div class="lane__b"></div>
+              <span class="lane__cap label">1.00 MHz · FIXED</span>
+            </div>
+            <p class="burst__readout label" id="burst-readout">PRF 1000 Hz · PERIOD 1.00 ms · ON-TIME 200 µs · 200 CYCLES/BURST</p>
+            <figcaption class="sr-only">FIG. 3 · Burst train at the selected PRF against the fixed 1.00 MHz carrier.</figcaption>
+          </figure>
+
+          <dl class="spec">
+            <div>
+              <dt>Acoustic head</dt>
+              <dd>A PZT-4 disc (Ø25 × 2.0&nbsp;mm) vibrates through its thickness. Silver epoxy bonds it to a
+                <strong>λ/2 6061-T6 faceplate</strong>, 3.16&nbsp;mm thick at 1.00&nbsp;MHz (c<sub>L</sub> ≈ 6320&nbsp;m/s, computed).
+                The head is narrowband, which suits burst-mode drive. An impedance sweep after bonding trims the drive
+                frequency. An air cavity backs the disc.</dd>
+            </div>
+            <div>
+              <dt>Drive</dt>
+              <dd>A <strong>Class-E</strong> resonant MOSFET stage feeds the head through an <strong>FT37-43</strong>
+                ferrite matching transformer. The electrical target is 40–80&nbsp;V<sub>pp</sub> across the loaded disc
+                during a burst. Acoustic output is measured separately (§05).</dd>
+            </div>
+            <div>
+              <dt>Burst timing</dt>
+              <dd>Firmware gates the fixed carrier at a <strong>programmable PRF of 10–1000&nbsp;Hz</strong>, with 20%
+                default duty (10–50% range). At 1000&nbsp;Hz, each millisecond holds 200&nbsp;µs of ultrasound, about 200
+                carrier cycles. At 10&nbsp;Hz, a 20&nbsp;ms burst repeats every 100&nbsp;ms. A PRF change during TX applies
+                at the next burst boundary.</dd>
+            </div>
+            <div>
+              <dt>Wheel &amp; display</dt>
+              <dd>An edge-drive jog encoder reads the thumbwheel, one detent per preset, clamped at both ends. A click
+                toggles <strong>STBY ⇄ TX</strong>. Rolling while pressed is ignored, and so is a click within 150&nbsp;ms of a
+                detent. Power-up is always STBY. The OLED shows state, faceplate temperature (inverted at ≥&nbsp;41.0&nbsp;°C),
+                PRF, carrier and duty.</dd>
+            </div>
+            <div>
+              <dt>Coupling detection</dt>
+              <dd>A low-energy probe checks coupling before full drive. Head current and V–I phase guide small carrier
+                adjustments around the loaded resonance. An impedance or phase shift outside the characterized coupled
+                range stops the burst train.</dd>
+            </div>
+            <div>
+              <dt>Thermal cutoff</dt>
+              <dd>A 10k NTC on the faceplate rear reads skin-contact temperature without loading the resonator. A
+                hardware comparator cuts RF power at <strong>40.93&nbsp;°C</strong> (computed trip, nominal 41&nbsp;°C).</dd>
+            </div>
+            <div>
+              <dt>Fire interlock</dt>
+              <dd>A plug-actuated <strong>USB-C hardware interlock</strong> opens the RF supply whenever a plug is seated,
+                powered or not. It acts independently of MCU firmware. Only the battery can power emission.</dd>
+            </div>
+          </dl>
+
+          <a class="xlink" href="pcb.html" aria-label="Open the interactive PCB: 103 parts, 321 traces, 156 vias, 0 DRC violations">
+            <svg class="xlink__thumb" viewBox="-20 -20 40 40" width="128" height="128" aria-hidden="true">
+              <circle cx="0" cy="0" r="18" fill="none" stroke="#B9BBBD" stroke-width="0.4"/>
+              <circle cx="0" cy="0" r="14" fill="none" stroke="#B9BBBD" stroke-width="0.2" stroke-dasharray="0.8 0.6" opacity="0.6"/>
+              <path d="M12.7 12.7 A18 18 0 0 1 10.3 14.7 M-12.7 12.7 A18 18 0 0 0 -10.3 14.7 M12.7 -12.7 A18 18 0 0 0 10.3 -14.7 M-12.7 -12.7 A18 18 0 0 1 -10.3 -14.7" stroke="#B9BBBD" stroke-width="1.2" fill="none" opacity="0.5"/>
+              <rect x="-2.5" y="-2.5" width="5" height="5" fill="none" stroke="#E9EEF2" stroke-width="0.35"/>
+              <circle cx="0" cy="-9" r="4.8" fill="none" stroke="#B9BBBD" stroke-width="0.35"/>
+              <circle cx="0" cy="-9" r="2.4" fill="none" stroke="#B9BBBD" stroke-width="0.35"/>
+              <circle cx="0" cy="9" r="3" fill="none" stroke="#B9BBBD" stroke-width="0.35"/>
+              <rect x="-20" y="-4.47" width="7.35" height="8.94" fill="none" stroke="#B9BBBD" stroke-width="0.35"/>
+              <rect x="11.05" y="-3.2" width="5.4" height="6.4" fill="none" stroke="#B9BBBD" stroke-width="0.35"/>
+              <g fill="#B9BBBD" opacity="0.7">
+                <rect x="-8" y="3" width="1.6" height="0.8"/><rect x="5" y="-6" width="1.6" height="0.8"/>
+                <rect x="6" y="5" width="0.8" height="1.6"/><rect x="-7" y="-7" width="1.6" height="0.8"/>
+                <rect x="-11" y="6" width="0.8" height="1.6"/><rect x="8" y="-1" width="1.6" height="0.8"/>
+              </g>
+            </svg>
+            <span class="xlink__stats">
+              <span class="xstat"><span class="xstat__v">103</span><span class="label">PARTS</span></span>
+              <span class="xstat"><span class="xstat__v">321</span><span class="label">TRACES</span></span>
+              <span class="xstat"><span class="xstat__v">156</span><span class="label">VIAS</span></span>
+              <span class="xstat"><span class="xstat__v">0</span><span class="label">DRC VIOLATIONS</span></span>
+            </span>
+            <span class="xlink__go label">OPEN INTERACTIVE PCB <span class="xlink__arrow" aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ── §03 ──────────────────────────────────────────────── -->
+      <section class="sec" id="s03" aria-labelledby="h03">
+        <header class="rail">
+          <span class="rail__n label">§03</span>
+          <h2 class="rail__t" id="h03">Industrial design &amp; stack-up</h2>
+          <p class="rail__m">Ø28 mm</p>
+          <p class="rail__u label">APERTURE · 66 mm INSTRUMENT</p>
+        </header>
+        <div class="sec__body">
+          <p>
+            <strong>U&nbsp;28</strong> stands for <em>Ultraschall</em>, 28&nbsp;mm aperture. The Ø28&nbsp;mm acoustic face is the
+            module. The grip repeats it, and every other dimension derives from it.
+          </p>
+          <p>
+            The form is a short stamp: wide head, 45° shoulders, Ø28 stem. The thumb rests on a knurled PRF wheel that
+            breaks through the head band at θ&nbsp;=&nbsp;0°. Rev&nbsp;B keeps the Rev&nbsp;A envelope and adds a dead-front
+            OLED in the top cap. Every surface is a turned or revolved primitive that a builder can print, lathe and
+            check with calipers.
+          </p>
+          <dl class="kv">
+            <div><dt>Length</dt><dd>66.0 mm</dd></div>
+            <div><dt>Head / grip</dt><dd>Ø46.0 / Ø28.0 mm</dd></div>
+            <div><dt>Wall</dt><dd>2.0 mm nominal</dd></div>
+            <div><dt>Mass</dt><dd>~75 g · estimated</dd></div>
+            <div><dt>Shell</dt><dd>MJF PA12 · bead-blasted · dyed Lab Grey</dd></div>
+            <div><dt>Face</dt><dd>6061-T6 · turned · clear anodize 10 µm</dd></div>
+            <div><dt>Cell</dt><dd>18350 Li-ion · ~900 mAh · protected</dd></div>
+          </dl>
+
+          <dl class="spec">
+            <div>
+              <dt>PRF thumbwheel</dt>
+              <dd>An <strong>EVQWGD001-class</strong> edge-drive jog encoder sits under a machined, bead-blasted 6061
+                wheel, <strong>Ø12 × 3.0&nbsp;mm</strong>. Its axis is parallel to Z at θ&nbsp;=&nbsp;0°, z&nbsp;=&nbsp;13.2&nbsp;mm. The crest
+                stands 1.0&nbsp;mm proud of the Ø46 band. The wheel has 34 straight flutes and one plain land with a
+                Ø1.2&nbsp;mm index dot. It has 15 detents per turn (24°), so the six presets span 120°. Radial push is
+                <strong>0.6&nbsp;mm</strong> at 1.6&nbsp;N. In the exploded view the wheel moves <strong>ΔX&nbsp;+14&nbsp;mm</strong>
+                out through its slot.</dd>
+            </div>
+            <div>
+              <dt>Top micro-OLED</dt>
+              <dd>The display is a <strong>0.42″ 72×40 SSD1306</strong>: I2C, white, 0.128&nbsp;mm pitch, 9.22 × 5.12&nbsp;mm
+                active. It sits behind a flush <strong>12 × 8 × 1.0&nbsp;mm smoked PMMA window</strong> with ~30%
+                transmission, in the z&nbsp;=&nbsp;66&nbsp;mm top cap. The cell spring seat moves to <strong>z&nbsp;=&nbsp;61.55&nbsp;mm</strong>.
+                3V3, SDA and SCL cross the bayonet on <strong>three Ø0.9&nbsp;mm pogo pins</strong> that touch their pads only
+                when the cap is locked. Contrast drops to 25% after 30&nbsp;s in STBY.</dd>
+            </div>
+          </dl>
+
+          <figure class="fig fig--oled">
+            <div class="oled-pair">
+<pre class="oled" aria-label="OLED screen in standby: STBY, 31.4 degrees C, 1000 Hz, 1.00 MHz, 20 percent">┌────────────┐
+│STBY  31.4°C│
+│────────────│
+│   1000 Hz  │
+│1.00 MHz 20%│
+└────────────┘</pre>
+<pre class="oled" aria-label="OLED screen transmitting: TX inverted, 31.4 degrees C, 1000 Hz, 1.00 MHz, 20 percent">┌────────────┐
+│<span class="oled__inv">TX</span>    31.4°C│
+│────────────│
+│   1000 Hz  │
+│1.00 MHz 20%│
+└────────────┘</pre>
+            </div>
+            <figcaption>FIG. 4 · 72×40 px top-OLED layout in STBY and TX. The PRF figure changes on each detent. No icons and no animation.</figcaption>
+          </figure>
+
+          <div class="tbl-wrap">
+            <table class="tbl" aria-label="Axial stack-up, front face at z = 0">
+              <caption class="label">AXIAL STACK-UP · REV B · z = 0 AT SKIN FACE, +Z REARWARD</caption>
+              <thead>
+                <tr><th scope="col">#</th><th scope="col">Part</th><th scope="col">Material</th><th scope="col" class="num">z (mm)</th><th scope="col" class="num">Explode Δz</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>01</td><td>Bezel, M40×1.0</td><td>MJF PA12</td><td class="num">0.00–8.50</td><td class="num">−46</td></tr>
+                <tr><td>02</td><td>Face O-ring 28×1.0</td><td>NBR</td><td class="num">1.00–1.75</td><td class="num">−38</td></tr>
+                <tr><td>03</td><td>Faceplate, λ/2</td><td>6061-T6</td><td class="num">0.00–3.16</td><td class="num">−32</td></tr>
+                <tr><td>04</td><td>Bond line</td><td>Silver epoxy</td><td class="num">3.16–3.21</td><td class="num">−24</td></tr>
+                <tr><td>05</td><td>PZT-4 disc Ø25×2.0</td><td>PZT-4, Ag</td><td class="num">3.21–5.21</td><td class="num">−24</td></tr>
+                <tr><td>06</td><td>NTC 10k 0402</td><td>—</td><td class="num">3.16–3.66</td><td class="num">−32</td></tr>
+                <tr><td>08</td><td>Carrier tube</td><td>MJF PA12</td><td class="num">3.16–10.00</td><td class="num">−16</td></tr>
+                <tr><td>09</td><td>Air backing cavity</td><td>Air</td><td class="num">5.21–10.00</td><td class="num">—</td></tr>
+                <tr><td>10</td><td>Light ring</td><td>Frosted SLA</td><td class="num">8.50–10.00</td><td class="num">−10</td></tr>
+                <tr><td>11</td><td>PCB Ø36×1.6 · MCU · LEDs · FT37-43 · choke</td><td>FR-4</td><td class="num">9.10–16.10</td><td class="num">−6</td></tr>
+                <tr><td>11g</td><td>PRF thumbwheel Ø12×3.0, EVQWGD-class</td><td>6061, blasted</td><td class="num">11.70–14.70</td><td class="num">ΔX +14</td></tr>
+                <tr><td>12</td><td>Body (datum)</td><td>MJF PA12</td><td class="num">5.00–58.00</td><td class="num">0</td></tr>
+                <tr><td>13</td><td>Li-ion 18350</td><td>—</td><td class="num">17.50–52.50</td><td class="num">+44</td></tr>
+                <tr><td>14</td><td>Contact spring, conical</td><td>Plated steel</td><td class="num">52.50–61.55</td><td class="num">+50</td></tr>
+                <tr><td>15</td><td>Cap O-ring 22×1.0</td><td>NBR</td><td class="num">55.60–56.60</td><td class="num">+54</td></tr>
+                <tr><td>15a</td><td>OLED carrier PCB Ø19 + 0.42″ panel</td><td>FR-4, glass</td><td class="num">61.55–64.20</td><td class="num">+54</td></tr>
+                <tr><td>16</td><td>Rear cap, bayonet, 3 pogo pins</td><td>MJF PA12</td><td class="num">54.00–66.00</td><td class="num">+58</td></tr>
+                <tr><td>16a</td><td>Window 12×8×1.0, flush</td><td>Smoked PMMA</td><td class="num">65.00–66.00</td><td class="num">+64</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <strong>Clamp path.</strong> Bezel lip → O-ring → faceplate flange → carrier tube → PCB → body ledges. The bezel
+            thread preloads the whole stack, with no fasteners. The faceplate is the PZT front electrode and circuit
+            ground. Mask the bond face before anodizing.
+          </p>
+
+          <div class="tbl-wrap">
+            <table class="tbl tbl--led" aria-label="LED grammar">
+              <caption class="label">LED GRAMMAR · ONE HUE, STATE BY PATTERN</caption>
+              <thead><tr><th scope="col">Ring</th><th scope="col">Pattern</th><th scope="col">State</th></tr></thead>
+              <tbody>
+                <tr><td><span class="led led--steady" aria-hidden="true"></span></td><td>Steady</td><td>Emitting, coupled</td></tr>
+                <tr><td><span class="led led--slow" aria-hidden="true"></span></td><td>Slow blink</td><td>Emitting, no coupling detected</td></tr>
+                <tr><td><span class="led led--fast" aria-hidden="true"></span></td><td>Fast blink</td><td>Over-temperature or fault · output off</td></tr>
+                <tr><td><span class="led led--breathe" aria-hidden="true"></span></td><td>Dim breathing</td><td>Charging · output locked out</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── §04 ──────────────────────────────────────────────── -->
+      <section class="sec" id="s04" aria-labelledby="h04">
+        <header class="rail">
+          <span class="rail__n label">§04</span>
+          <h2 class="rail__t" id="h04">Bill of materials</h2>
+          <p class="rail__m">$15.45</p>
+          <p class="rail__u label">PER UNIT · QTY 100 · COMPUTED</p>
+        </header>
+        <div class="sec__body">
+          <p>
+            These are estimated USD parts costs per unit, assuming direct sourcing. Assembly labor, shipping,
+            calibration fixtures and compliance testing are excluded.
+          </p>
+          <div class="tbl-wrap">
+            <table class="tbl tbl--bom" aria-label="Bill of materials">
+              <thead>
+                <tr><th scope="col">Component</th><th scope="col">Spec / notes</th><th scope="col" class="num">Qty-10</th><th scope="col" class="num">Qty-100</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>PZT-4 disc</td><td>Nominal 1 MHz thickness mode, Ag electrodes</td><td class="num">$3.50</td><td class="num">$1.75</td></tr>
+                <tr><td>Acoustic head</td><td>6061 λ/2 faceplate, bond-line epoxy, seal</td><td class="num">$3.00</td><td class="num">$1.65</td></tr>
+                <tr><td>Microcontroller</td><td>Carrier/burst timers, phase capture, ADC</td><td class="num">$1.25</td><td class="num">$0.70</td></tr>
+                <tr><td>Class-E RF stage</td><td>Gate driver, MOSFET, choke, resonant caps</td><td class="num">$1.80</td><td class="num">$1.10</td></tr>
+                <tr><td>Matching network</td><td>FT37-43 ferrite, winding wire, tuning caps</td><td class="num">$1.80</td><td class="num">$1.10</td></tr>
+                <tr><td>Sensing &amp; cutoff</td><td>Current shunt, V pickup, comparators, NTC</td><td class="num">$1.60</td><td class="num">$0.95</td></tr>
+                <tr><td>Battery</td><td>Protected single-cell Li-ion</td><td class="num">$3.80</td><td class="num">$2.65</td></tr>
+                <tr><td>Charging &amp; interlock</td><td>USB-C, charger, plug switch, RF supply switch</td><td class="num">$1.80</td><td class="num">$1.05</td></tr>
+                <tr><td>PCB &amp; passives</td><td>2-layer board, logic regulator, decoupling</td><td class="num">$2.00</td><td class="num">$1.05</td></tr>
+                <tr><td>Housing &amp; controls</td><td>Shell, light ring, wiring</td><td class="num">$3.45</td><td class="num">$2.00</td></tr>
+                <tr class="new"><td>Top micro-OLED</td><td>0.42″ 72×40 SSD1306 + smoked PMMA window, pogo pins</td><td class="num">$1.40</td><td class="num">$0.85</td></tr>
+                <tr class="new"><td>PRF jog dial</td><td>EVQWGD-class clickable encoder + machined 6061 wheel</td><td class="num">$1.10</td><td class="num">$0.60</td></tr>
+              </tbody>
+              <tfoot>
+                <tr><th scope="row">Total per unit</th><td>Parts budget · computed</td><td class="num" id="bom-10">$26.50</td><td class="num" id="bom-100">$15.45</td></tr>
+              </tfoot>
+            </table>
+          </div>
+          <p class="note">Rows marked B were added in Rev B.</p>
+        </div>
+      </section>
+
+      <!-- ── §05 ──────────────────────────────────────────────── -->
+      <section class="sec" id="s05" aria-labelledby="h05">
+        <header class="rail">
+          <span class="rail__n label">§05</span>
+          <h2 class="rail__t" id="h05">Calibration &amp; safety</h2>
+          <p class="rail__m">14.5 mW</p>
+          <p class="rail__u label">PER mg · RADIATION FORCE · COMPUTED</p>
+        </header>
+        <div class="sec__body">
+          <dl class="spec">
+            <div>
+              <dt>Acoustic watts</dt>
+              <dd>An open-source <strong>radiation force balance</strong> measures output. It uses a ~$20 jewelry scale
+                with 1&nbsp;mg readability, a degassed water bath and a silicone or castor-oil absorber wider than the
+                beam. Support the bath and head independently of the scale, and couple only the submerged target to the
+                pan. Aim the beam vertically onto it. Repeat paired RF-off and RF-on readings to estimate drift and
+                repeatability.</dd>
+            </div>
+            <div>
+              <dt>Equation</dt>
+              <dd><code class="eq">P_acoustic ≈ c · g · |Δm|</code><br>
+                This holds for a fully intercepted, near-parallel beam on a verified absorber. In room-temperature
+                water, 1&nbsp;mg corresponds to about <strong>14.5&nbsp;mW</strong>. Compare it with battery input
+                <code>mean(V × I)</code> over the same burst train to get battery-to-acoustic efficiency. Scale readability
+                alone does not establish accuracy.</dd>
+            </div>
+            <div>
+              <dt>Beam</dt>
+              <dd>SATA equals average acoustic power divided by the <em>measured</em> effective radiating area. A
+                calibrated hydrophone scan establishes that area and the <strong>beam non-uniformity ratio (BNR)</strong>. A
+                force balance cannot resolve near-field hot spots. Keep the head in <strong>continuous motion</strong> during
+                contact-mode phantom trials. Reserve stationary operation for controlled measurements. The thermal cutoff
+                senses the faceplate and cannot detect deeper heating.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- ── NOTICE ───────────────────────────────────────────── -->
+      <section class="sec sec--notice" aria-labelledby="hn">
+        <header class="rail">
+          <span class="rail__n label">NOTICE</span>
+        </header>
+        <div class="sec__body">
+          <div class="notice" role="note">
+            <p class="notice__h label" id="hn">LABORATORY SPECIFICATION NOTICE · BENCH &amp; PHANTOM USE</p>
+            <p>
+              U&nbsp;28 is a research prototype for bench and phantom use. It is not a medical device. It has no
+              established clinical safety or efficacy. No therapeutic effect is claimed. Verify acoustic output with a
+              radiation force balance or calibrated hydrophone before any use.
+            </p>
+            <p>
+              <strong>Exclusion sites.</strong> Known or suspected malignancy. The eyes. The anterior neck over the carotid
+              sinus or thyroid. Over an electronic implant. Active infection.
+            </p>
+            <p>
+              <strong>Precautions.</strong> Bony prominences and superficial peripheral nerves risk localized heating or pain.
+              Unexplained swollen lymph nodes warrant medical evaluation.
+            </p>
+            <p>
+              Intensity figures are design targets until measured. The 40.93&nbsp;°C cutoff senses only the faceplate. Build
+              at your own risk.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ftr">
+      <p class="label ftr__line">U 28 · REV B · OPEN HARDWARE · RESEARCH BUILD · NOT A MEDICAL DEVICE</p>
+      <ol class="src">
+        <li><a href="https://www.szpiezo.com/product/20x2mm-1mhz-piezo-ceramic-disc/">Example 1 MHz PZT-4 disc specification</a></li>
+        <li><a href="https://www.usmedrehab.com/collections/portable-ultrasound-devices">Portable unit pricing</a> · <a href="https://www.eraymedical.com/shop-by-category/eray-medical-map-items.html">Clinical console pricing</a></li>
+        <li><a href="https://doi.org/10.1016/S0301-5629(03)01036-6">Validated absorbing-target radiation force balance</a></li>
+        <li><a href="https://webstore.iec.ch/en/publication/66989">IEC 61689 · field measurement methods</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3031347/">Clinical contraindications and precautions</a> · <a href="https://info.orthocanada.com/hubfs/Technical%20Support%20Guide%20-%20User%20Manuals/Ultrasound%20IFC/BTL-4000%20User%20Manual.pdf#page=14">Manufacturer guidance on thyroid exposure</a></li>
+      </ol>
+    </footer>
+  </div>
+</body>
+</html>

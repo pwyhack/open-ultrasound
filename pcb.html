@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>U 28 · PCB · Rev B Ø36 mm main board</title>
+  <meta name="description" content="U 28 Rev B main board: Ø36 mm, 2-layer, 1.6 mm FR-4, 103 parts, 321 traces, 156 vias, 0 DRC violations. Interactive layout, schematic sub-circuits, component manifest and bench bring-up test points.">
+  <meta name="theme-color" content="#F3F2EE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- IBM Plex Mono is loaded strictly as a fallback; Berkeley Mono / TX-02 are used first if installed locally. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="pcb-app.js"></script>
+</head>
+<body class="page-pcb">
+  <a class="skip" href="#p01">Skip to content</a>
+
+  <div class="page">
+    <header class="hdr">
+      <a class="hdr__mark" href="index.html">U&nbsp;28</a>
+      <span class="hdr__mid label">REV B · 1 MHz OPEN-SOURCE LIPUS</span>
+      <nav class="hdr__nav label" aria-label="Site">
+        <a href="index.html">OVERVIEW</a>
+        <span aria-hidden="true">·</span>
+        <a href="pcb.html" aria-current="page">PCB</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- ── HERO ─────────────────────────────────────────────── -->
+      <section class="hero hero--compact" aria-label="Board summary">
+        <div class="hero__rail">
+          <span class="wordmark wordmark--sm" aria-hidden="true">U&nbsp;28</span>
+          <span class="label" id="pcb-board-id">PCB · REV B</span>
+        </div>
+        <div class="hero__body">
+          <h1 class="hero__stat" id="pcb-board-meta">Ø36 mm · 103 parts · 321 traces · 156 vias · 0 DRC violations</h1>
+        </div>
+      </section>
+
+      <!-- ── CAD CHAMBER ──────────────────────────────────────── -->
+      <section class="chamber chamber--pcb" aria-label="Interactive PCB viewer, U28-MAIN-REVB">
+        <div class="bezel bezel--top" role="toolbar" aria-label="PCB viewer controls">
+          <div class="bseg" role="group" aria-label="Layer view">
+            <button type="button" class="bbtn" data-view="both" aria-pressed="true">BOTH</button>
+            <button type="button" class="bbtn" data-view="front" aria-pressed="false">FRONT</button>
+            <button type="button" class="bbtn" data-view="back" aria-pressed="false">BACK</button>
+          </div>
+          <div class="bseg bseg--end">
+            <div class="bseg" role="group" aria-label="Overlays">
+              <button type="button" class="bbtn" id="btn-silk" aria-pressed="true">SILK <span class="ctl__state">[ON]</span></button>
+              <button type="button" class="bbtn" id="btn-keepouts" aria-pressed="false">KEEPOUTS <span class="ctl__state">[OFF]</span></button>
+            </div>
+            <div class="bseg" role="group" aria-label="Zoom">
+              <button type="button" class="bbtn bbtn--sq" id="btn-zoom-out" aria-label="Zoom out">&minus;</button>
+              <button type="button" class="bbtn bbtn--sq" id="btn-zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" class="bbtn" id="btn-fit">FIT</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage__well stage__well--pcb" id="pcb-stage" tabindex="0" role="group" aria-roledescription="PCB viewer"
+             aria-label="U 28 Rev B main board. Click a part, pad, trace or test point to inspect it. Scroll to zoom, drag to pan. Keys: 1 2 3 layer view, plus and minus zoom, F fit, S silk, K keepouts, Escape clear.">
+          <div class="pcb-canvas" id="pcb-canvas"></div>
+          <p class="stage__fallback" id="pcb-fallback" hidden>
+            PCB viewer unavailable. Serve this folder over HTTP (<code>python3 -m http.server</code>) so
+            <code>pcb-viewer.js</code> can load as an ES module. The tables below remain complete.
+          </p>
+        </div>
+
+        <div class="bezel bezel--bottom">
+          <span class="bezel__cap">FIG. 1 · Ø36 mm LAYOUT · DRC-VERIFIED</span>
+          <span class="bezel__state" id="pcb-view-label">BOTH</span>
+          <span class="bezel__hint">SCROLL TO ZOOM · DRAG TO PAN · ESC CLEARS</span>
+        </div>
+      </section>
+
+      <!-- ── INSPECTOR DECK ───────────────────────────────────── -->
+      <section class="deck deck--pcb" aria-label="Inspector">
+        <div class="deck__cell deck__cursor">
+          <span class="pcb-cursor" id="pcb-cursor" data-inside="false">
+            <span class="xy"><span class="label">X</span><span class="xy__v" id="pcb-x">+00.0 mm</span></span>
+            <span class="xy"><span class="label">Y</span><span class="xy__v" id="pcb-y">+00.0 mm</span></span>
+          </span>
+          <span class="legend">
+            <span class="legend__i label"><span class="sw sw--fcu" aria-hidden="true"></span>F.CU</span>
+            <span class="legend__i label"><span class="sw sw--bcu" aria-hidden="true"></span>B.CU</span>
+            <span class="legend__i label"><span class="sw sw--sel" aria-hidden="true"></span>SEL</span>
+          </span>
+        </div>
+        <div class="deck__cell inspector" id="pcb-inspector" aria-live="polite" aria-atomic="true">
+          <p class="inspector__hint"><span class="inspector__empty">SELECT A COMPONENT</span><span class="label">CLICK ANY PART, PAD, TRACE OR TEST POINT · SCROLL TO ZOOM · DRAG TO PAN</span></p>
+        </div>
+        <div class="deck__row netbar" role="group" aria-label="Key nets">
+          <span class="netbar__k label">KEY NETS</span>
+          <div class="netbar__chips" id="pcb-netbar"></div>
+        </div>
+      </section>
+
+      <!-- ── LEDGER ───────────────────────────────────────────── -->
+      <section class="ledger" aria-label="Verification ledger, Rev B board">
+        <p class="ledger__h label">VERIFICATION LEDGER · REV B</p>
+        <div class="ledger__grid ledger__grid--3">
+          <a class="lcell" href="#p02"><span class="lcell__v">0.275 mm</span><span class="label">MIN COURTYARD</span></a>
+          <a class="lcell" href="#p02"><span class="lcell__v">0.154 mm</span><span class="label">MIN COPPER SPACE</span></a>
+          <a class="lcell" href="#p02"><span class="lcell__v">0</span><span class="label">DRC VIOLATIONS</span></a>
+        </div>
+      </section>
+
+      <!-- ── §01 SCHEMATICS (spread) ──────────────────────────── -->
+      <section class="sec sec--spread" id="p01" aria-labelledby="ph01">
+        <header class="rail rail--row">
+          <span class="rail__n label">§01</span>
+          <h2 class="rail__t" id="ph01">Schematic sub-circuits</h2>
+          <p class="rail__m">4</p>
+          <p class="rail__u label">BLOCKS · NETS LINK TO COPPER</p>
+        </header>
+        <p class="spread__intro">
+          Four blocks make up the board. Every net name in a diagram is a link. Selecting one highlights its copper in
+          the layout above.
+        </p>
+        <div id="pcb-schematics" class="schem">
+          <noscript><p class="note">Enable JavaScript to render the schematic sub-circuits from <code>pcb-data.js</code>.</p></noscript>
+        </div>
+      </section>
+
+      <!-- ── §02 ──────────────────────────────────────────────── -->
+      <section class="sec" id="p02" aria-labelledby="ph02">
+        <header class="rail">
+          <span class="rail__n label">§02</span>
+          <h2 class="rail__t" id="ph02">Board spec, stack-up &amp; DRC</h2>
+          <p class="rail__m">0</p>
+          <p class="rail__u label">DRC VIOLATIONS · DRC-VERIFIED</p>
+        </header>
+        <div class="sec__body">
+          <dl class="kv" id="pcb-spec">
+            <div><dt>Board</dt><dd>U28-MAIN-REVB · Ø36.0 mm round</dd></div>
+            <div><dt>Stack-up</dt><dd>2 layers · 1.6 mm FR-4 · 1 oz Cu · ENIG</dd></div>
+            <div><dt>Rules</dt><dd>0.15 / 0.15 mm trace / space · 0.3 / 0.6 mm via drill / pad</dd></div>
+            <div><dt>Content</dt><dd>103 parts · 321 traces · 156 vias · 8 test points</dd></div>
+            <div><dt>DRC</dt><dd>0 violations</dd></div>
+          </dl>
+
+          <p class="sub label">PRE-FAB VERIFICATION</p>
+          <dl class="spec">
+            <div>
+              <dt>Gate-bias doubler</dt>
+              <dd>The <strong>U8 LM2767</strong> charge pump doubles RF_VDD into DRV_BIAS for the UCC27517 gate driver (U5).
+                This fully enhances the 150&nbsp;V FDN86246 (Q1) from a single Li-ion cell. D8 provides the startup path. The
+                DC load is limited to driver and gate charge. Check bias droop across a full loaded burst.</dd>
+            </div>
+            <div>
+              <dt>Thermal trip</dt>
+              <dd>The <strong>U7 TLV3201</strong> compares the 10k B3950 faceplate NTC against a ratiometric
+                0.3413&nbsp;×&nbsp;3V3 reference (19k3&nbsp;/&nbsp;10k). The 680k R_HYS feedback sets the rising trip at
+                <strong>40.93&nbsp;°C</strong> (computed). TP8 reads ~1.66&nbsp;V at 25&nbsp;°C and ~1.13&nbsp;V at trip. Prove it
+                with precision substitute resistors first, then on the assembled, heated faceplate.</dd>
+            </div>
+            <div>
+              <dt>Custom contacts</dt>
+              <dd><strong>J1</strong> (U28-USB16-EDGE, a 16-contact folded-tail USB-C inlet, mouth at x&nbsp;=&nbsp;−20.00&nbsp;mm)
+                and <strong>SW1</strong> (U28-JOG-Z15, an EVQWGD001-class 15-detent jog carrier, wheel axis at (18,&nbsp;0)) use
+                provisional coordinates. Freeze both against a supplier drawing and a dimensioned mating sample before
+                tooling.</dd>
+            </div>
+            <div>
+              <dt>FT37-43 winding fit</dt>
+              <dd><strong>T1</strong> starts at 4:12 turns on a 43-material toroid. A 9.70&nbsp;mm maximum core plus one
+                0.20&nbsp;mm insulated layer reaches 10.10&nbsp;mm OD, inside the Ø10.3&nbsp;mm HV_T1 keep-out. Inspect the
+                wound OD and height. Bond the core with insulating adhesive and tune it at the measured loaded impedance.</dd>
+            </div>
+            <div>
+              <dt>Keep-outs</dt>
+              <dd>Four housing-ledge sectors sit at r&nbsp;16.5–18.0&nbsp;mm, at 45°, 135°, 225° and 315°. The front Ø28&nbsp;mm
+                air-backing cavity allows no potting, posts or adhesive bridges. The HV transformer and drain-loop
+                zones hold 0.5&nbsp;mm from secondary copper to logic. Toggle <em>KEEPOUTS</em> above to see them.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- ── §03 ──────────────────────────────────────────────── -->
+      <section class="sec" id="p03" aria-labelledby="ph03">
+        <header class="rail">
+          <span class="rail__n label">§03</span>
+          <h2 class="rail__t" id="ph03">Component manifest &amp; placement</h2>
+          <p class="rail__m">103</p>
+          <p class="rail__u label">PARTS · 59 FRONT · 44 BACK</p>
+        </header>
+        <div class="sec__body">
+          <div class="tblbar">
+            <div class="seg" role="group" aria-label="Filter components">
+              <button type="button" class="ctl" data-filter="all" aria-pressed="true">ALL</button>
+              <button type="button" class="ctl" data-filter="front" aria-pressed="false">FRONT</button>
+              <button type="button" class="ctl" data-filter="back" aria-pressed="false">BACK</button>
+              <button type="button" class="ctl" data-filter="active" aria-pressed="false">IC/ACTIVE</button>
+            </div>
+            <span class="tblbar__count label" id="manifest-count" aria-live="polite"></span>
+          </div>
+          <div class="tbl-wrap tbl-wrap--scroll">
+            <table class="tbl tbl--click tbl--manifest" aria-label="Component manifest">
+              <thead>
+                <tr>
+                  <th scope="col">Ref</th><th scope="col">MPN</th><th scope="col">Value</th><th scope="col">Footprint</th>
+                  <th scope="col">Side</th><th scope="col" class="num">X, Y (mm)</th><th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody id="manifest-body"></tbody>
+            </table>
+          </div>
+          <p class="note">Click a row to select the part on the board. X and Y are front-looking. Both copper layers share these axes.</p>
+        </div>
+      </section>
+
+      <!-- ── §04 ──────────────────────────────────────────────── -->
+      <section class="sec" id="p04" aria-labelledby="ph04">
+        <header class="rail">
+          <span class="rail__n label">§04</span>
+          <h2 class="rail__t" id="ph04">Bench bring-up test points</h2>
+          <p class="rail__m">8</p>
+          <p class="rail__u label">TEST POINTS · Ø0.8 mm · FRONT</p>
+        </header>
+        <div class="sec__body">
+          <p>
+            Bring the board up from a current-limited cell emulator. Exercise the interlock with a powered and an
+            <em>unpowered</em> USB-C plug. Probe PZT_HV only with a rated, low-capacitance differential probe across TP7
+            and J2G.
+          </p>
+          <div class="tbl-wrap">
+            <table class="tbl tbl--click tbl--tp" aria-label="Bench bring-up test points">
+              <thead>
+                <tr>
+                  <th scope="col">Ref</th><th scope="col">Net</th><th scope="col">Side</th><th scope="col" class="num">X, Y (mm)</th>
+                  <th scope="col">Expected</th><th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody id="tp-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── NOTICE ───────────────────────────────────────────── -->
+      <section class="sec sec--notice" aria-labelledby="hn">
+        <header class="rail">
+          <span class="rail__n label">NOTICE</span>
+        </header>
+        <div class="sec__body">
+          <div class="notice" role="note">
+            <p class="notice__h label" id="hn">LABORATORY SPECIFICATION NOTICE · BENCH &amp; PHANTOM USE</p>
+            <p>
+              U&nbsp;28 is a research prototype for bench and phantom use. It is not a medical device. It has no
+              established clinical safety or efficacy. No therapeutic effect is claimed. Verify acoustic output with a
+              radiation force balance or calibrated hydrophone before any use.
+            </p>
+            <p>
+              <strong>Exclusion sites.</strong> Known or suspected malignancy. The eyes. The anterior neck over the carotid
+              sinus or thyroid. Over an electronic implant. Active infection.
+            </p>
+            <p>
+              <strong>Precautions.</strong> Bony prominences and superficial peripheral nerves risk localized heating or pain.
+              Unexplained swollen lymph nodes warrant medical evaluation.
+            </p>
+            <p>
+              The board carries 40–80&nbsp;V<sub>pp</sub> on PZT_HV during bursts. Use rated probes and a current-limited supply.
+              The 40.93&nbsp;°C cutoff senses only the faceplate. Build at your own risk.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ftr">
+      <p class="label ftr__line">U 28 · REV B · OPEN HARDWARE · RESEARCH BUILD · NOT A MEDICAL DEVICE</p>
+      <ol class="src">
+        <li><a href="pcb-data.js">pcb-data.js</a> · board spec, nets, components, traces, vias, keep-outs, test points, schematics</li>
+        <li><a href="pcb-viewer.js">pcb-viewer.js</a> · interactive SVG viewer</li>
+        <li><a href="index.html">Overview</a> · physics, industrial design, BOM, calibration and safety</li>
+      </ol>
+    </footer>
+  </div>
+</body>
+</html>
